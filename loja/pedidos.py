@@ -4,11 +4,21 @@ import sqlite3
 
 def connect(path=":memory:"):
     db = sqlite3.connect(path)
+    _migrate(db)
     db.execute(
         "CREATE TABLE IF NOT EXISTS orders ("
         "id INTEGER PRIMARY KEY, customer TEXT NOT NULL, total INTEGER NOT NULL)"
     )
     return db
+
+
+def _migrate(db):
+    """Passa um banco antigo, com a tabela pedidos, para os nomes de agora."""
+    tables = {name for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    if "pedidos" in tables and "orders" not in tables:
+        with db:
+            db.execute("ALTER TABLE pedidos RENAME COLUMN cliente TO customer")
+            db.execute("ALTER TABLE pedidos RENAME TO orders")
 
 
 def create(db, customer, total):

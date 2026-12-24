@@ -1,3 +1,6 @@
+import os
+import sqlite3
+import tempfile
 import unittest
 
 from loja import pedidos
@@ -36,6 +39,19 @@ class TestOrders(unittest.TestCase):
 
     def test_average_without_orders(self):
         self.assertEqual(pedidos.average_order(self.db, "Ana"), 0)
+
+    def test_migrates_old_database(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "loja.db")
+            old = sqlite3.connect(path)
+            old.execute("CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente TEXT NOT NULL, total INTEGER NOT NULL)")
+            old.execute("INSERT INTO pedidos (cliente, total) VALUES ('Ana', 100)")
+            old.commit()
+            old.close()
+            for _ in range(2):  # abrir de novo não muda nada
+                db = pedidos.connect(path)
+                self.assertEqual(pedidos.find(db, 1), (1, "Ana", 100))
+                db.close()
 
 
 if __name__ == "__main__":
