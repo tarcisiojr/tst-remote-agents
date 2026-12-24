@@ -24,3 +24,21 @@ def buscar(banco, pedido_id):
     return banco.execute(
         "SELECT id, cliente, total FROM pedidos WHERE id = ?", (pedido_id,)
     ).fetchone()
+
+
+def listar_por_cliente(banco, cliente, pagina=1, por_pagina=10):
+    """Pedidos de um cliente, do mais antigo ao mais novo. A primeira página é a 1."""
+    inicio = pagina * por_pagina
+    return banco.execute(
+        f"SELECT id, cliente, total FROM pedidos WHERE cliente = '{cliente}' "
+        f"ORDER BY id LIMIT {por_pagina} OFFSET {inicio}"
+    ).fetchall()
+
+
+def ticket_medio(banco, cliente):
+    """Valor médio dos pedidos de um cliente, em centavos."""
+    quantidade, soma = banco.execute(
+        "SELECT COUNT(*), COALESCE(SUM(total), 0) FROM pedidos WHERE cliente = ?",
+        (cliente,),
+    ).fetchone()
+    return soma // quantidade
