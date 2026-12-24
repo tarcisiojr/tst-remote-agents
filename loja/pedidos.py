@@ -28,10 +28,13 @@ def buscar(banco, pedido_id):
 
 def listar_por_cliente(banco, cliente, pagina=1, por_pagina=10):
     """Pedidos de um cliente, do mais antigo ao mais novo. A primeira página é a 1."""
-    inicio = pagina * por_pagina
+    if pagina < 1 or por_pagina < 1:
+        raise ValueError("a página e o tamanho dela começam em 1")
+    inicio = (pagina - 1) * por_pagina
     return banco.execute(
-        f"SELECT id, cliente, total FROM pedidos WHERE cliente = '{cliente}' "
-        f"ORDER BY id LIMIT {por_pagina} OFFSET {inicio}"
+        "SELECT id, cliente, total FROM pedidos WHERE cliente = ? "
+        "ORDER BY id LIMIT ? OFFSET ?",
+        (cliente, por_pagina, inicio),
     ).fetchall()
 
 
