@@ -39,9 +39,9 @@ def list_by_customer(db, customer, page=1, per_page=10):
 
 
 def average_order(db, customer):
-    """Valor médio dos pedidos de um cliente, em centavos."""
+    """Valor médio dos pedidos de um cliente, em centavos. Sem pedidos, é 0."""
     count, amount = db.execute(
         "SELECT COUNT(*), COALESCE(SUM(total), 0) FROM orders WHERE customer = ?",
         (customer,),
     ).fetchone()
-    return amount // count
+    return amount // count if count else 0

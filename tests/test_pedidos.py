@@ -29,6 +29,14 @@ class TestOrders(unittest.TestCase):
         with self.assertRaises(ValueError):
             pedidos.list_by_customer(self.db, "Ana", 0)
 
+    def test_average_order(self):
+        for total in (100, 201):
+            pedidos.create(self.db, "Ana", total)
+        self.assertEqual(pedidos.average_order(self.db, "Ana"), 150)
+
+    def test_average_without_orders(self):
+        self.assertEqual(pedidos.average_order(self.db, "Ana"), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
