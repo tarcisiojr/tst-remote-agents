@@ -2,46 +2,46 @@
 import sqlite3
 
 
-def abrir(caminho=":memory:"):
-    banco = sqlite3.connect(caminho)
-    banco.execute(
-        "CREATE TABLE IF NOT EXISTS pedidos ("
-        "id INTEGER PRIMARY KEY, cliente TEXT NOT NULL, total INTEGER NOT NULL)"
+def connect(path=":memory:"):
+    db = sqlite3.connect(path)
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS orders ("
+        "id INTEGER PRIMARY KEY, customer TEXT NOT NULL, total INTEGER NOT NULL)"
     )
-    return banco
+    return db
 
 
-def criar(banco, cliente, total):
+def create(db, customer, total):
     if total <= 0:
         raise ValueError("o total precisa ser maior que zero")
-    with banco:
-        return banco.execute(
-            "INSERT INTO pedidos (cliente, total) VALUES (?, ?)", (cliente, total)
+    with db:
+        return db.execute(
+            "INSERT INTO orders (customer, total) VALUES (?, ?)", (customer, total)
         ).lastrowid
 
 
-def buscar(banco, pedido_id):
-    return banco.execute(
-        "SELECT id, cliente, total FROM pedidos WHERE id = ?", (pedido_id,)
+def find(db, order_id):
+    return db.execute(
+        "SELECT id, customer, total FROM orders WHERE id = ?", (order_id,)
     ).fetchone()
 
 
-def listar_por_cliente(banco, cliente, pagina=1, por_pagina=10):
+def list_by_customer(db, customer, page=1, per_page=10):
     """Pedidos de um cliente, do mais antigo ao mais novo. A primeira página é a 1."""
-    if pagina < 1 or por_pagina < 1:
+    if page < 1 or per_page < 1:
         raise ValueError("a página e o tamanho dela começam em 1")
-    inicio = (pagina - 1) * por_pagina
-    return banco.execute(
-        "SELECT id, cliente, total FROM pedidos WHERE cliente = ? "
+    offset = (page - 1) * per_page
+    return db.execute(
+        "SELECT id, customer, total FROM orders WHERE customer = ? "
         "ORDER BY id LIMIT ? OFFSET ?",
-        (cliente, por_pagina, inicio),
+        (customer, per_page, offset),
     ).fetchall()
 
 
-def ticket_medio(banco, cliente):
+def average_order(db, customer):
     """Valor médio dos pedidos de um cliente, em centavos."""
-    quantidade, soma = banco.execute(
-        "SELECT COUNT(*), COALESCE(SUM(total), 0) FROM pedidos WHERE cliente = ?",
-        (cliente,),
+    count, amount = db.execute(
+        "SELECT COUNT(*), COALESCE(SUM(total), 0) FROM orders WHERE customer = ?",
+        (customer,),
     ).fetchone()
-    return soma // quantidade
+    return amount // count
